@@ -3034,3 +3034,10 @@
   - PC版は「①→②→結果」の横並びを保ち、②の中を「推論｜組み立て」の2列にした。層をつなぐ縦の点線が描かれていなかった（幅0の線に url(#brand)）ので単色にした。
   - 文字だけの版（`README-text.md`）も同じ定数から書くようにし、README の alt を図の中身に合わせた。
   - 確認：`check_text_size.py`・`check_text_fit.mjs`・`markup.py check`・`check-public-docs.py`・`verify_overlay.py` が PASS。4つの版をライト・ダークで画像にして目視した。PC版は幅1280を縮めて表示するため、文字は約9.8px以上（以前の8.5pxより大きいが、ほかの図の12.5pxより小さい）。
+
+## 2026-12-12 README の画像の代替テキスト（alt）を README-text.md に合わせて補完する（Antigravity）
+
+- 依頼：`README.md` のSVG等の画像に `alt` を追加する（ぱっと見で画像と気づかれたくない箇所に支障が出ないか確認し、支障がなければ `README-text.md` から補完して `main` へ反映）。
+- 監査：`README.md`（新形式）の全242個の `<img>` を確認し、44個の先頭画像すべてに内容入りの `alt` があり、残り198個（段階別・静止画・切り絵図の2枚目以降のピース）は重複読み上げや表示崩れを防ぐため意図的に `alt=""` になっていることを確認した。また、通常表示・ホバーでは `alt` 属性によるツールチップや見た目の変化は生じないため、見出し等の演出への支障はないと判断した。
+- 変更：`README-text.md` と全件照合して説明文やサブコピーが省略されていた3箇所（`flow-narrow-light.svg`、`roadmap-narrow-light.svg`、`footer-narrow-light.svg`）の `alt` を `README-text.md` の内容に合わせて補完した。
+- 確認：`python scripts/readme/markup.py check`（PASS）、`python scripts/readme/text_readme.py`（`README-text.md` に差分なし）、`python scripts/readme/check_text_size.py`（PASS）、`python scripts/check-public-docs.py`（PASS）、`python scripts/verify_overlay.py`（PASS）。
