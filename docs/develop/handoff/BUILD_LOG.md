@@ -3035,6 +3035,12 @@
   - 文字だけの版（`README-text.md`）も同じ定数から書くようにし、README の alt を図の中身に合わせた。
   - 確認：`check_text_size.py`・`check_text_fit.mjs`・`markup.py check`・`check-public-docs.py`・`verify_overlay.py` が PASS。4つの版をライト・ダークで画像にして目視した。PC版は幅1280を縮めて表示するため、文字は約9.8px以上（以前の8.5pxより大きいが、ほかの図の12.5pxより小さい）。
 
+## 2026-12-12 serde_json・cookie を更新し、cargo-audit の失敗を直す（Antigravity）
+
+- 事象：PR #622 の必須チェック `cargo-audit (host-rs)`・`cargo-audit (desktop)` が、`serde_json 1.0.154`（`RUSTSEC-2026-0649`・`RUSTSEC-2026-0650`・`RUSTSEC-2026-0659`）と `cookie 0.18.2`（`RUSTSEC-2026-0594`）の新規脆弱性情報で失敗した。
+- 変更：`apps/host-rs/Cargo.lock` で `serde_json` を 1.0.154 → 1.0.157 に、`apps/desktop/Cargo.lock` で `serde_json` を 1.0.154 → 1.0.157、`cookie` を 0.18.2 → 0.18.4 に更新した（`cargo update -p serde_json`、`cargo update -p serde_json -p cookie`）。他クレートへの波及差分なし。
+- 確認：手元に `cargo-audit` がないため、CIの必須チェック全9件（`cargo-audit`・ビルド・単体試験・`protocol`・`package` 含む）で確認する。
+
 ## 2026-12-12 README の画像の代替テキスト（alt）を README-text.md に合わせて補完する（Antigravity）
 
 - 依頼：`README.md` のSVG等の画像に `alt` を追加する（ぱっと見で画像と気づかれたくない箇所に支障が出ないか確認し、支障がなければ `README-text.md` から補完して `main` へ反映）。
