@@ -3058,3 +3058,12 @@
 - 録画のWebPの軽量化：見送った。ライト版9本で、映像のデータ（VP8）はそのまま、透明度（ALPH）を4種類のフィルタで可逆に圧縮し直し、小さいコマは可逆形式（VP8L）とも比べた。全コマの画素は一致したが、減るのはPC版4本の計1,975,828バイトのうち426バイト（約0.02%）だった。容量の約96%は映像のデータで、画素を変えずに縮める手段がない。続けて同じになるコマも、中身が同じファイルもなかった。
 - 確認：`markup.py check`、`check_text_size.py`、`check_text_fit.mjs`、`check-public-docs.py`、`verify_overlay.py` がPASS。`text_readme.py` で `README-text.md` に差分なし。READMEとreadme-design.mdの `<picture>` は、代替テキストの位置以外は変わっていない。github-readme-svg の `picture.mjs check` はエラー0、`text-fit.mjs` は文字切れ0、`text-size.mjs` の指摘は許可済みの `pipeline` と飾りの「Z」（`play-01`）だけ。github.com のページに手元のREADMEを入れ、390・768・1280px、ライト・ダーク、動きを減らす設定で撮って目視した。画像を読めなくして開くと、1280pxで代わりの文字が出る図は0件から43件になった。
 - 残る点：代替テキストは1つの版だけに付けるので、画像を読めないとき、スマホなどPC以外の幅では代わりの文字が出なくなった。iPhone の Safari、読み上げソフトの実機では未確認。
+
+## 2026-12-27 vite を 8.3.7 に上げ、npm-audit の失敗を直す（Claude Code）
+
+- 事象：PR #624 の必須チェック `npm-audit` が、vite の新しい勧告 GHSA-p4f5-76q4-ffq7（critical。外部に公開した開発サーバーで任意のコードを実行できる。8.3.0〜8.3.6 が対象、修正版は 8.3.7）で失敗した。README の変更とは無関係。
+- 変更：`apps/web` の `vite` を 8.3.6 → 8.3.7 にした（`npm install --package-lock-only --save-dev --save-exact vite@8.3.7`。`npm audit fix --force` は使っていない）。
+- ロックファイルの差分：vite 8.3.7 が `rolldown ~1.2.18` を求めるため、`rolldown` と各OS用の `@rolldown/binding-*` が 1.2.16 → 1.2.19 になった。rolldown 1.2.19 が任意の依存に `@rolldown/binding-wasm32-wasi` を加えたので、それと依存先6つ（`@emnapi/core`・`@emnapi/runtime`・`@emnapi/wasi-threads`・`@napi-rs/wasm-runtime`・`@tybys/wasm-util`・`tslib`）が増えた。どれも開発・ビルド用で、ほかのパッケージの版は変わっていない。
+- 除外の削除：picomatch の勧告 GHSA-fc5q-39xc-vjpf は 2026-11-18 に取り下げられ、更新後の監査にも出ないため、`npm-audit-exceptions.json` から外した（除外は0件）。
+- 確認（Windows、Node 24）：`node scripts/check-npm-audit.mjs` が成功（勧告0件、警告なし）。`npm ci`、`npm run build`（型検査を含む）、CIの `web` ジョブにある試験19本がすべて成功。
+- 未確認：スマホの実機での表示と操作、`npm run dev` の開発サーバー。
