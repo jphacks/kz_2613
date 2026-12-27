@@ -51,7 +51,8 @@ INK = {"light": "#1F2328", "dark": "#F0F6FC"}
 MUTED = {"light": "#59636E", "dark": "#9198A1"}  # 引用の文字
 QUOTE = {"light": "#D1D9E0", "dark": "#3D444D"}  # 引用の線
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
-STILL = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+# 「視差効果を減らす」の設定では動きを止め、キャラクターも消す（止めるだけだと、キャラクターが図の左端の文字の上に残る）
+STILL = "@media (prefers-reduced-motion:reduce){*{animation:none!important}.actor{display:none}}"
 ALT = f"{NOTE} {TITLE}"
 COLON = TITLE.index(":")
 BALL = len(TITLE) - 1  # 文末の「。」
@@ -133,7 +134,7 @@ class Title:
         """キャラクター。(x, 下端) に足を置く。下端より下に出た部分は画像の外なので隠れる。"""
         self.kf(f"a-{cid}", fill(frames))
         y = self.ground() - 124 * s
-        body = f'<g class="a-{cid}">{art.char(name, x - 50 * s, y, s, art.THEMES[self.mode])}</g>'
+        body = f'<g class="actor a-{cid}">{art.char(name, x - 50 * s, y, s, art.THEMES[self.mode])}</g>'
         (self.front if front else self.back).append(body)
 
     def render(self):
