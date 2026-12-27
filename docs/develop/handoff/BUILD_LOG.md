@@ -3047,3 +3047,12 @@
 - 監査：`README.md`（新形式）の全242個の `<img>` を確認し、44個の先頭画像すべてに内容入りの `alt` があり、残り198個（段階別・静止画・切り絵図の2枚目以降のピース）は重複読み上げや表示崩れを防ぐため意図的に `alt=""` になっていることを確認した。また、通常表示・ホバーでは `alt` 属性によるツールチップや見た目の変化は生じないため、見出し等の演出への支障はないと判断した。
 - 変更：`README-text.md` と全件照合して説明文やサブコピーが省略されていた3箇所（`flow-narrow-light.svg`、`roadmap-narrow-light.svg`、`footer-narrow-light.svg`）の `alt` を `README-text.md` の内容に合わせて補完した。
 - 確認：`python scripts/readme/markup.py check`（PASS）、`python scripts/readme/text_readme.py`（`README-text.md` に差分なし）、`python scripts/readme/check_text_size.py`（PASS）、`python scripts/check-public-docs.py`（PASS）、`python scripts/verify_overlay.py`（PASS）。
+
+## 2026-12-27 vite を 8.3.7 に上げ、npm-audit の失敗を直す（Claude Code）
+
+- 事象：PR #624 の必須チェック `npm-audit` が、vite の新しい勧告 GHSA-p4f5-76q4-ffq7（critical。外部に公開した開発サーバーで任意のコードを実行できる。8.3.0〜8.3.6 が対象、修正版は 8.3.7）で失敗した。README の変更とは無関係。
+- 変更：`apps/web` の `vite` を 8.3.6 → 8.3.7 にした（`npm install --package-lock-only --save-dev --save-exact vite@8.3.7`。`npm audit fix --force` は使っていない）。
+- ロックファイルの差分：vite 8.3.7 が `rolldown ~1.2.18` を求めるため、`rolldown` と各OS用の `@rolldown/binding-*` が 1.2.16 → 1.2.19 になった。rolldown 1.2.19 が任意の依存に `@rolldown/binding-wasm32-wasi` を加えたので、それと依存先6つ（`@emnapi/core`・`@emnapi/runtime`・`@emnapi/wasi-threads`・`@napi-rs/wasm-runtime`・`@tybys/wasm-util`・`tslib`）が増えた。どれも開発・ビルド用で、ほかのパッケージの版は変わっていない。
+- 除外の削除：picomatch の勧告 GHSA-fc5q-39xc-vjpf は 2026-11-18 に取り下げられ、更新後の監査にも出ないため、`npm-audit-exceptions.json` から外した（除外は0件）。
+- 確認（Windows、Node 24）：`node scripts/check-npm-audit.mjs` が成功（勧告0件、警告なし）。`npm ci`、`npm run build`（型検査を含む）、CIの `web` ジョブにある試験19本がすべて成功。
+- 未確認：スマホの実機での表示と操作、`npm run dev` の開発サーバー。
