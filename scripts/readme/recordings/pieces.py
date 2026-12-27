@@ -186,15 +186,14 @@ def write_svg_pieces(name, mode, theme):
 
 
 def html(name, alt):
-    """READMEに入れる <p>…</p>。1つ目の画像に図全体の代替テキストを付ける。
+    """READMEに入れる <p>…</p>。PC版の1つ目の画像に図全体の代替テキストを付ける（markup.py と同じ決まり）。
 
     枠1つを、版の段階（scripts/readme/markup.py の TIERS）ごとの <picture> にして並べる。段階ごとに枠の幅（%）が
     違ってよい（中間の版2つはスマホ画面の枠が細い）。その段階で使わない段（None）の枠は出さない
-    （その段は1行分の空きになるので、もともと空きのある所に置いてある）。markup.py rebuild はこの段落を組み直さない。"""
+    （その段は1行分の空きになるので、もともと空きのある所に置いてある）。markup.py rebuild がこの段落を組み直す（代替テキストは引き継ぐ）。"""
     sys.path.insert(0, str(ROOT / "scripts" / "readme"))
     import markup
     lines = []
-    first = True
     for r in range(len(SLOTS[name])):
         pics = []
         for c in range(len(SLOTS[name][r])):
@@ -208,9 +207,8 @@ def html(name, alt):
                 key = (src["light"], src["dark"], f' width="{pct:g}%" align="absbottom"', tier in ("narrow", "wide"))
                 groups.setdefault(key, []).extend(intervals)
             for (light, dark, attrs, _), intervals in groups.items():
-                for p in markup.versions(intervals, light, dark, attrs, alt if first else ""):
-                    pics.append(p if first else re.sub(r' alt="[^"]*"', ' alt=""', p))
-                    first = False
+                named = r == c == 0 and "-wide-" in light
+                pics += markup.versions(intervals, light, dark, attrs, alt if named else "")
         lines.append("".join(pics))
     return "<p>" + "<br>\n".join(lines) + "</p>"
 

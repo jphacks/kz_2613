@@ -37,7 +37,8 @@ GitHub に書き換えられない）。2つ目の <source> は外観の条件�
 - アニメーションWebP を含む版は、OS で「視差効果を減らす」を選んだ閲覧者向けの静止画（*-still.webp）の
   版を別に並べる（prefers-reduced-motion も外観の条件と同じ <source> に書けないため）。
 
-代替テキストは最初の <picture> にだけ付け、ほかは alt="" にする（読み上げが重ならないように）。
+代替テキストは PC版（録画なら動く版）の <picture> にだけ付け、ほかは alt="" にする（全部に付けると読み上げが重なる）。
+画像を読み込めないとき、代わりの文字は alt のある版にしか出ないので、いちばん見られる PC の幅で出るようにする。
 """
 import re
 import sys
@@ -168,10 +169,9 @@ def figure(nl, nd, wl, wd, alt, width=None, align=None):
         key = (l, d, size + a, tier if tier in ("narrow", "wide") else "")
         groups.setdefault(key, []).extend(TIERS[tier][2])
     pics = []
-    for (l, d, attrs, _), intervals in groups.items():
-        pics += versions(intervals, l, d, attrs, alt if not pics else "")
-    # 2つ目以降の代替テキストは空にする（静止画の版も含む）
-    return pics[0] + "".join(re.sub(r' alt="[^"]*"', ' alt=""', p) for p in pics[1:])
+    for (l, d, attrs, tier), intervals in groups.items():
+        pics += versions(intervals, l, d, attrs, alt if tier == "wide" else "")
+    return "".join(pics)
 
 
 OLD = re.compile(r'<picture>\s*'
@@ -223,10 +223,11 @@ def collapse(text):
         first, wide = pics[0], next(p for p in pics if p[0] in (WIDE_HIDE, f"{MOTION['anim']}, {WIDE_HIDE}"))
         nl, wl = attr(first[2], "src"), attr(wide[2], "src")
         nd, wd = first[1] or nl, wide[1] or wl
+        alt = next((a for a in (attr(img, "alt") for _, _, img in pics) if a), "")  # 代替テキストは1つの版だけにある
         attrs = "".join(f' {k}="{attr(wide[2], k)}"' for k in ("width", "align") if attr(wide[2], k))
         return ('<picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" '
                 f'srcset="{nd}"><source media="(max-width: 700px)" srcset="{nl}">'
-                f'<source media="{DARK}" srcset="{wd}"><img src="{wl}"{attrs} alt="{attr(first[2], "alt")}"></picture>')
+                f'<source media="{DARK}" srcset="{wd}"><img src="{wl}"{attrs} alt="{alt}"></picture>')
     # 図の始まり（スマホ版の <picture>）。以前の形式（PC版の下限だけ・中間の版つき・% 指定）も読めるようにしておく
     first = media_of(complement(TIERS["narrow"][2]))
     heads = (first, "(min-width: 513px)", "(min-width: 1266px)", "(min-width: 668px) and (max-width: 767px), (min-width: 932px)",
@@ -239,9 +240,20 @@ def collapse(text):
     return text
 
 
+PIECES = re.compile(r'<p><picture>(?:(?!</p>).)*?/pieces/([a-z]+)-(?:(?!</p>).)*</p>', re.S)
+
+
+def rebuild_pieces(m):
+    """録画の図の切り絵（<p>…</p>）を、代替テキストを引き継いで recordings/pieces.py で組み直す。"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "recordings"))
+    import pieces
+    alt = next(a for a in re.findall(r' alt="([^"]*)"', m.group(0)) if a)
+    return pieces.html(m.group(1), alt).replace('"assets/', f'"{BASE}assets/')
+
+
 def rebuild(text):
     """新形式をいったん旧形式に戻して組み直す。段階の版（*-compact-*・*-mid-*）を足したり消したりした後に使う。"""
-    return outside_fences(text, lambda t: OLD.sub(convert, collapse(t)))
+    return outside_fences(text, lambda t: PIECES.sub(rebuild_pieces, OLD.sub(convert, collapse(t))))
 
 
 def check(text, here=ROOT):

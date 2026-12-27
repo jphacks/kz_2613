@@ -3048,6 +3048,17 @@
 - 変更：`README-text.md` と全件照合して説明文やサブコピーが省略されていた3箇所（`flow-narrow-light.svg`、`roadmap-narrow-light.svg`、`footer-narrow-light.svg`）の `alt` を `README-text.md` の内容に合わせて補完した。
 - 確認：`python scripts/readme/markup.py check`（PASS）、`python scripts/readme/text_readme.py`（`README-text.md` に差分なし）、`python scripts/readme/check_text_size.py`（PASS）、`python scripts/check-public-docs.py`（PASS）、`python scripts/verify_overlay.py`（PASS）。
 
+## 2026-12-27 README の「視差効果を減らす」表示・代替テキストの位置・使っていない見出し画像を直す（Claude Code）
+
+- 依頼：READMEの検査で見つかった4点の修正（利用者が承認）。READMEの文章と、動く設定での見た目は変えない。
+- 作品名の見出し（`title.py`）：「視差効果を減らす」の設定で、止まったキャラクターが左端の文字に重なっていた。この設定ではキャラクターを消す。SVGの差は、キャラクターのclass名とこの設定のCSSだけ。ほかの動く図（項目の見出し・受賞結果・システム構成図・締め）には同じ問題がなかった。
+- 代替テキスト：スマホ版の画像からPC版の画像へ移し、ほかの版は `alt=""` にした（`markup.py`）。分割した図（`controllers`・`focus`）はPC版の1枚目に付ける（`recordings/pieces.py`）。`markup.py rebuild` が分割した図も組み直すようにした。文面は変えていない。
+- 使っていない画像：旧版の見出し `heads/head-*.svg` 44枚と `build_art.head_banner` を消した。README・docs・スクリプトのどこからも表示に使っていないことを確かめた。
+- 残した画像：`split-*.svg`（4枚）、`scenes/`（一覧ページあり）、`system-architecture.webp`、`pieces/blank.svg` もREADMEでは使っていないが、残すかどうかは利用者の判断を待つ。`controllers-*.svg`・`focus-*.svg` は切り絵の元なので必要。
+- 録画のWebPの軽量化：見送った。ライト版9本で、映像のデータ（VP8）はそのまま、透明度（ALPH）を4種類のフィルタで可逆に圧縮し直し、小さいコマは可逆形式（VP8L）とも比べた。全コマの画素は一致したが、減るのはPC版4本の計1,975,828バイトのうち426バイト（約0.02%）だった。容量の約96%は映像のデータで、画素を変えずに縮める手段がない。続けて同じになるコマも、中身が同じファイルもなかった。
+- 確認：`markup.py check`、`check_text_size.py`、`check_text_fit.mjs`、`check-public-docs.py`、`verify_overlay.py` がPASS。`text_readme.py` で `README-text.md` に差分なし。READMEとreadme-design.mdの `<picture>` は、代替テキストの位置以外は変わっていない。github-readme-svg の `picture.mjs check` はエラー0、`text-fit.mjs` は文字切れ0、`text-size.mjs` の指摘は許可済みの `pipeline` と飾りの「Z」（`play-01`）だけ。github.com のページに手元のREADMEを入れ、390・768・1280px、ライト・ダーク、動きを減らす設定で撮って目視した。画像を読めなくして開くと、1280pxで代わりの文字が出る図は0件から43件になった。
+- 残る点：代替テキストは1つの版だけに付けるので、画像を読めないとき、スマホなどPC以外の幅では代わりの文字が出なくなった。iPhone の Safari、読み上げソフトの実機では未確認。
+
 ## 2026-12-27 vite を 8.3.7 に上げ、npm-audit の失敗を直す（Claude Code）
 
 - 事象：PR #624 の必須チェック `npm-audit` が、vite の新しい勧告 GHSA-p4f5-76q4-ffq7（critical。外部に公開した開発サーバーで任意のコードを実行できる。8.3.0〜8.3.6 が対象、修正版は 8.3.7）で失敗した。README の変更とは無関係。

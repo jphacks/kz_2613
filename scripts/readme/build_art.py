@@ -860,11 +860,6 @@ def wrap(s, size, avail):
     return [s[:i], s[i:]]
 
 
-def head_banner(num, jp, en, name, t, narrow=False, mid=False, compact=False):
-    W, H, body = head_parts(num, jp, en, t, narrow, mid, compact)
-    return svg(W, H, body, t, jp)
-
-
 # 中間の版の見出しで、見出しの文字に使える幅（右の舞台の、何も描かれない左端の帯までの幅。head_play.py と合わせる）
 MID_HEAD_AVAIL = 311
 
@@ -1039,11 +1034,6 @@ def main():
             if kind in ("flow", "footer", "pipeline"):  # 中間の版2つ（scripts/readme/markup.py の TIERS）
                 files[f"{kind}-mid-{mode}.svg"] = draw(t, narrow="mid")
                 files[f"{kind}-compact-{mode}.svg"] = draw(t, narrow="compact")
-    for i, (num, jp, en) in enumerate(HEADS):
-        name = ORDER[i % 4]
-        for mode, t in THEMES.items():
-            files[f"heads/head-{num}-{mode}.svg"] = head_banner(num, jp, en, name, t)
-            files[f"heads/head-{num}-narrow-{mode}.svg"] = head_banner(num, jp, en, name, t, narrow=True)
     for num, label in TOC:
         for mode in THEMES:
             files[f"heads/toc-{num}-{mode}.svg"] = toc_item(num, label, mode)
